@@ -1,4 +1,4 @@
-(()=>{var d=document,h=d.documentElement,$=(s,r)=>[].slice.call((r||d).querySelectorAll(s)),wide=matchMedia("(min-width:1000px)"),calm=matchMedia("(prefers-reduced-motion:reduce)");
+(()=>{var d=document,h=d.documentElement,$=(s,r)=>[].slice.call((r||d).querySelectorAll(s));
 /* theme */
 $("#tg,.tgf").forEach(function(tg){tg.onclick=function(){var dark=(h.dataset.theme||"dark")==="dark";h.dataset.theme=dark?"light":"dark";try{localStorage.setItem("th",h.dataset.theme)}catch(e){}}});
 /* reveal each part of a section once as it arrives */
@@ -7,47 +7,14 @@ if("IntersectionObserver"in window){var io=new IntersectionObserver(function(es)
  rv.forEach(function(e,i){e.style.setProperty("--i",i%4);io.observe(e)});
  addEventListener("load",function(){setTimeout(function(){rv.forEach(function(e){var r=e.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)e.classList.add("is-in")})},2200)})}
 else rv.forEach(function(e){e.classList.add("is-in")});
-/* role track: swaps the summary and reorders the projects */
-var map={ai:1,fintech:1,health:1,all:1};
-function track(k){
- if(!map[k])k="all";
- $("[data-track]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.track===k)});
- $("[data-lede]").forEach(function(e){e.hidden=e.dataset.lede!==(k==="all"?"ai":k)});
- var g=d.getElementById("grid");if(!g)return;
- var c=$("li",g).filter(function(e){return e.parentNode===g});
- c.forEach(function(e,i){e.dataset.i=e.dataset.i||i;e.dataset.m=(k==="all"||(" "+e.dataset.tr+" ").indexOf(" "+k+" ")>-1)?0:1});
- c.sort(function(a,b){return a.dataset.m-b.dataset.m||a.dataset.i-b.dataset.i}).forEach(function(e){g.appendChild(e)});
- $(".wa a",g).forEach(function(a){a.hash=k==="all"?"":"#"+k});
+/* work filters: show the cards that carry the chosen category */
+var fb=$("#filters button"),cards=$("#cards .card");
+function filt(k){
+ fb.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.f===k)});
+ cards.forEach(function(c){c.hidden=!(k==="all"||(" "+c.dataset.cat+" ").indexOf(" "+k+" ")>-1)});
 }
-$("[data-track]").forEach(function(b){b.onclick=function(){history.replaceState(null,"","#"+b.dataset.track);track(b.dataset.track)}});
-var hk=location.hash.slice(1);if(map[hk])track(hk);else track("all");
-addEventListener("hashchange",function(){var x=location.hash.slice(1);if(map[x])track(x)});
-/* the stage: the portrait, the figure for a chosen project, or the place of the role being read */
-var panes={};$(".stage .pane").forEach(function(p){panes[p.dataset.pane]=p});
-var cur="me",chosen=null,tk=0;
-function show(name){
- if(!panes[name])name="me";if(name===cur)return;cur=name;
- for(var k in panes){var on=k===name;panes[k].classList.toggle("on",on);panes[k].setAttribute("aria-hidden",!on)}
-}
-function pick(){
- if(!wide.matches){return}
- var t=d.elementFromPoint(innerWidth*.74,innerHeight*.56),w=t&&t.closest(".works"),x=t&&t.closest("[data-city]");
- if(w&&chosen)show("w"+chosen);else if(x&&x.dataset.city)show(x.dataset.city);else show("me");
-}
-function queue(){if(!tk)tk=requestAnimationFrame(function(){tk=0;pick()})}
-addEventListener("scroll",queue,{passive:true});addEventListener("resize",queue);
-function choose(li,toggleInline){
- var n=li.dataset.n;
- if(wide.matches){chosen=n;$(".works > li").forEach(function(e){e.classList.toggle("on",e===li)});show("w"+n)}
- else if(toggleInline){var o=li.classList.toggle("open");$(".wn",li)[0].setAttribute("aria-expanded",o);$(".show",li)[0].textContent=o?"Hide numbers":"Show numbers";$(".ch",li).forEach(function(x){x.classList.add("in")})}
-}
-$(".works > li").forEach(function(li){
- var b=$(".wn",li)[0],s=$(".show",li)[0];
- b.onclick=s.onclick=function(){choose(li,true)};
- li.addEventListener("mouseenter",function(){if(wide.matches)choose(li,false)});
- b.addEventListener("focus",function(){if(wide.matches)choose(li,false)});
-});
-pick();
+fb.forEach(function(b){b.onclick=function(){filt(b.dataset.f);history.replaceState(null,"",b.dataset.f==="all"?location.pathname:"#"+b.dataset.f)}});
+var hk=location.hash.slice(1);if(hk&&fb.some(function(b){return b.dataset.f===hk}))filt(hk);
 /* the live thing: compare Med-Qwen with one model at a time */
 var cmp=d.getElementById("cmp"),pk=d.getElementById("pick"),vd=d.getElementById("verdict");
 if(cmp&&pk){
