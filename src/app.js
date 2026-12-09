@@ -7,14 +7,6 @@ if("IntersectionObserver"in window){var io=new IntersectionObserver(function(es)
  rv.forEach(function(e,i){e.style.setProperty("--i",i%4);io.observe(e)});
  addEventListener("load",function(){setTimeout(function(){rv.forEach(function(e){var r=e.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)e.classList.add("is-in")})},2200)})}
 else rv.forEach(function(e){e.classList.add("is-in")});
-/* work filters: show the cards that carry the chosen category */
-var fb=$("#filters button"),cards=$("#cards .card");
-function filt(k){
- fb.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.f===k)});
- cards.forEach(function(c){c.hidden=!(k==="all"||(" "+c.dataset.cat+" ").indexOf(" "+k+" ")>-1)});
-}
-fb.forEach(function(b){b.onclick=function(){filt(b.dataset.f);history.replaceState(null,"",b.dataset.f==="all"?location.pathname:"#"+b.dataset.f)}});
-var hk=location.hash.slice(1);if(hk&&fb.some(function(b){return b.dataset.f===hk}))filt(hk);
 /* the live thing: compare Med-Qwen with one model at a time */
 var cmp=d.getElementById("cmp"),pk=d.getElementById("pick"),vd=d.getElementById("verdict");
 if(cmp&&pk){

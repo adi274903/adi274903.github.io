@@ -418,9 +418,9 @@ TIMELINE = [    # newest first: top row is now, bottom row is where it started
 
 # ------------------------------------------------------------------------ pieces
 ICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E"
-        "%3Crect width='32' height='32' fill='%230c0a08'/%3E%3Ctext x='16' y='22' "
-        "text-anchor='middle' font-family='Georgia,serif' font-size='15' fill='%23d2ac5f'"
-        "%3EAS%3C/text%3E%3C/svg%3E")
+        "%3Crect width='32' height='32' rx='7' fill='%23f2f2ee'/%3E"
+        "%3Cpath d='M8 25 L15.5 7.5 L23 25' fill='none' stroke='%231a1f1d' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/%3E"
+        "%3Cpath d='M12.5 20 L17 16.5 L19.5 18.5 L26 11' fill='none' stroke='%23ff7a5c' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E")
 MAIL = f"mailto:{C.EMAIL}?subject=" + "Let%27s%20talk"
 
 # photographs of the places in the record (Wikimedia Commons, credited in the footer); never presented as his own pictures
@@ -460,10 +460,10 @@ CHAT_BTN = ""
 
 def shell(title, desc, body, depth_attr="", page="index", extra_js="", fab=True, credits=False, bodycls=""):
     cur = lambda n: ' aria-current="page"' if page == n else ""
-    nav = (f'<a class="wk" href="index.html#work">Work</a><a class="mh" href="index.html#experience">Experience</a>'
-           f'<a class="mh" href="index.html#results">Results</a><a href="ask.html"{cur("ask.html")}>Ask</a>'
-           f'<button class="thm" id="tg" type="button" aria-label="Switch between dark and light">Theme</button>'
-           f'<a class="btn p" href="contact.html"{cur("contact.html")}>Book a chat</a>')
+    nav = (f'<a href="index.html#work">Work</a><a class="mh" href="index.html#experience">Experience</a>'
+           f'<a class="mh" href="index.html#research">Research</a><a href="ask.html"{cur("ask.html")}>Ask</a>'
+           f'<a href="index.html#contact">Contact</a>'
+           f'<button class="thm" id="tg" type="button" aria-label="Switch between dark and light"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>')
     cr = f'<p class="cr" id="credits">{credits_html()}</p>' if credits else ""
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -472,17 +472,14 @@ def shell(title, desc, body, depth_attr="", page="index", extra_js="", fab=True,
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
 <meta name="color-scheme" content="dark light"><meta name="theme-color" content="#0c0a08">
 <link rel="icon" href="{ICON}">
-<link rel="preload" href="fonts/YoungSerif-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/SourceSerif4-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Newsreader-500.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/Inter-400.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="styles.css?v={VER}">
 <script>document.documentElement.classList.add("js");try{{var t=localStorage.getItem("th");if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
 </head><body{bodycls}>
-<header class="topbar"><a class="wm" href="index.html">{e(NAME)}</a><nav aria-label="Main">{nav}</nav></header>
+<header class="topbar"><a class="wm" href="index.html"><img src="{ICON}" width="28" height="28" alt="">{e(NAME)}</a><nav aria-label="Main">{nav}</nav></header>
 <main>{body}</main>
-<footer class="foot"><div class="row"><span>{e(ROLE)}, {e(C.LOCATION)}</span>
-<nav aria-label="Elsewhere"><a href="{MAIL}">Email</a><a href="{C.LINKEDIN}" rel="noopener">LinkedIn</a><a href="{C.GITHUB}" rel="noopener">GitHub</a><a href="{C.ARXIV}" rel="noopener">arXiv</a><button class="thm tgf" type="button" aria-label="Switch between dark and light">Theme</button></nav>
-<span>{e(NAME)}</span></div>
-<p class="cr">Logos and marks shown on this site are the trademarks of their respective owners. They appear only to identify the tools, models, publishers and organisations named, and imply no affiliation, sponsorship or endorsement. Icons come from Simple Icons (CC0) and LobeHub Icons (MIT); logos of employers are used to identify roles I held.</p>{cr}</footer>
+<footer class="foot"><p class="cr">© {e(NAME)}. Logos and marks shown on this site are the trademarks of their respective owners. They appear only to identify the tools, models, publishers and organisations named, and imply no affiliation, sponsorship or endorsement. Icons come from Simple Icons (CC0) and LobeHub Icons (MIT); logos of employers are used to identify roles I held.</p>{cr}</footer>
 {extra_js}<script src="app.js?v={VER}" defer></script></body></html>"""
 
 
@@ -588,145 +585,193 @@ def skills_list():
         for c, who, t in hits)
 
 
-CATS = {"01": ["Healthcare AI", "Training"], "02": ["Healthcare AI", "Retrieval"], "03": ["Research", "Evaluation"], "04": ["Evaluation", "Research"],
-        "05": ["Healthcare AI", "Retrieval"], "06": ["Retrieval", "Systems"], "07": ["Data"], "08": ["Data"], "09": ["Systems"], "10": ["Systems"],
-        "11": ["Evaluation", "Healthcare AI", "Systems"], "12": ["Training", "Research"]}
-FILTERS = ["Healthcare AI", "Research", "Evaluation", "Retrieval", "Data", "Systems", "Training"]
-FEATURED = ["01", "12", "04", "11"]
-BAND = [("73.5%", "MedQA for a 4B medical model"), ("3d → 2h", "credit-bureau submission prep"),
-        ("~8s → 2s", "retrieval over safety data sheets"), ("0.86", "F1, fraud identification")]
+# ---- home page, copied from the Canva design (text, order, layout); logos replaced by real marks ----
+BAND = [("73.5%", "MedQA, 4B medical model"), ("3d → 2h", "credit-report prep"),
+        ("~8s → 2s", "safety retrieval"), ("0.86", "F1, fraud identification")]
 BRANDS = [("claude", "Claude"), ("anthropic", "Anthropic"), ("openai", "OpenAI"), ("googlegemini", "Gemini"), ("gemma", "Gemma"),
-          ("qwen", "Qwen"), ("huggingface", "Hugging Face"), ("qdrant", "Qdrant"), ("mongodb", "MongoDB")]
-FOCUS = [name for name, _ in CONCEPTS]
+          ("qwen", "Qwen"), ("huggingface", "Hugging Face"), ("qdrant", "Qdrant"), ("mongodb", "MongoDB"), ("googlechrome", "Chrome")]
+# card text as shown in the design: (category, metric, caption, title, blurb, tags)
+CARDS = {
+    "01": ("Healthcare AI", "73.5%", "MedQA (USMLE) at ~66 generated tokens per answer", "Med-Qwen-3.5-4B-it",
+           "A compact clinical reasoning model that answers in about a seventh of the length.", ["Qwen3.5-4B-Base", "LoRA", "GRPO (RLVR)", "vLLM"]),
+    "02": ("Healthcare AI", "+25%", "physician-rated accuracy and completeness", "EMMA AI Clinical Education Platform",
+           "Rebuilt retrieval for a resident podcast platform.", ["GCP", "Gemini", "pgvector"]),
+    "03": ("Research", "0.0668", "RACE score vs 0.4201 for Claude Sonnet 3.7", "Personal Learning Portal",
+           "A six-source research assistant, benchmarked honestly against Claude.", ["PyTorch", "Mistral-7B", "BART", "Claude Sonnet 3.7"]),
+    "04": ("Evaluation", "17,167", "schema-bound records, zero run-to-run skew", "NIST-AIMSEC evaluation records",
+           "Consistent structured records extracted from research papers.", ["Gemma3-12B", "Gemma4-26B-A4B", "DeepSeek-R1", "Temperature 0"]),
+    "05": ("Healthcare AI", "82→91%", "CPT/HCPCS selection over 465 synthetic queries", "Patient-facing pricing agent",
+           "Finds the right billing code, then prices it with plain SQL.", ["MedGemma", "SQL", "Hospital MRFs"]),
+    "06": ("Retrieval", "~8s→2s", "retrieval over ~1,000 safety data sheets", "Chemical safety retrieval, governed MCP",
+           "Fast, governed retrieval plus controlled access to Oracle ERP tools.", ["Qdrant", "Neo4j", "AWS Bedrock", "MCP"]),
+    "07": ("Data", "3d→2h", "submission preparation time", "Credit-bureau submission automation",
+           "Legacy SAS reporting migrated to Databricks PySpark.", ["SAS", "Databricks PySpark", "Automated tests"]),
+    "08": ("Data", "0.86", "F1 for fraud identification", "Fraud-identification NLP",
+           "End-to-end NLP over text messages and costs, served through REST APIs.", ["XGBoost", "spaCy NER", "REST APIs"]),
+    "09": ("Systems", "3 tiers", "Android client, Java servlet, MongoDB Atlas", "ResearchDroid",
+           "arXiv search and abstract summaries on Android.", ["Java", "Apache Tomcat", "Android Studio", "Docker"]),
+    "10": ("Systems", "9 / 24", "logged live runs lifted the object", "Robot arm pick-and-hand-over",
+           "A hackathon arm that finds, picks and safely hands over a cup or bottle.", ["Viam", "YOLO", "MongoDB", "Python"]),
+    "11": ("Healthcare AI", "30 / 30", "streamed questions answered without errors", "MARS-Inspired Healthcare",
+           "Nine event-driven services that help evaluate healthcare AI from a clinical corpus.", ["Python", "GCP Cloud Run", "Terraform", "OpenTelemetry"]),
+    "12": ("Training", "~170 TFLOPS", "sustained on one RTX PRO 6000 (~34% MFU)", "NCM-MoE Omni training study",
+           "A sparse text, image and audio mixture-of-experts trained from scratch on one GPU.", ["PyTorch", "Mixture-of-Experts", "DAC", "DINOv2"]),
+}
+WIDE = {"01", "06", "12"}
+# mini chart in each card header, drawn from numbers the case page already states
+BARS = {"03": [0.0668, 0.4201], "04": [28023, 15944, 17167], "05": [82, 91], "06": [8, 2], "07": [72, 2],
+        "11": [984, 5427, 10776], "12": [3.34, 1.76, 1.78]}
+BAR_NOTE = {"03": "RACE: Mistral-7B 0.0668 and Claude Sonnet 3.7 0.4201", "04": "28,023-paper list, 15,944 papers, 17,167 records",
+            "05": "CPT/HCPCS selection 82% before, 91% after", "06": "retrieval time 8 seconds before, 2 seconds after",
+            "07": "submission prep 3 days (72 hours) before, 2 hours after",
+            "11": "median retrieval 984 ms, p50 5,427 ms, p95 10,776 ms", "12": "held-out cross-entropy, text 3.34, image 1.76, audio 1.78"}
+
+
+def _bars(n):
+    v = BARS[n]
+    mx = max(v)
+    hot = len(v) - 1 if n in ("03", "04", "05", "06", "07", "11", "12") else 0
+    bars = "".join(f'<i{" class=hot" if i == hot else ""} style="height:{max(4, 100 * x / mx):.0f}%"></i>' for i, x in enumerate(v))
+    return f'<div class="cv bars" role="img" aria-label="{e(BAR_NOTE[n])}">{bars}</div>'
+
+
+def _donut(frac_parts, big, small, label):
+    import math
+    r, c = 34, 2 * math.pi * 34
+    off, segs = 0.0, ""
+    for frac, cls in frac_parts:
+        segs += (f'<circle class="{cls}" cx="44" cy="44" r="{r}" fill="none" stroke-width="14" '
+                 f'stroke-dasharray="{c * frac - 1.5:.1f} {c:.1f}" stroke-dashoffset="{-off * c:.1f}" transform="rotate(-90 44 44)"/>')
+        off += frac
+    return (f'<div class="cv donut" role="img" aria-label="{e(label)}"><svg viewBox="0 0 88 88" width="88" height="88">{segs}</svg>'
+            f'<div><b>{e(big)}</b><span>{e(small)}</span></div></div>')
+
+
+NET = ('<div class="cv net" role="img" aria-label="Three tiers: Android client, Java servlet, MongoDB Atlas, with the arXiv API behind it">'
+       '<svg viewBox="0 0 240 100" preserveAspectRatio="xMidYMid slice"><g class="ln2"><path d="M20 70 L70 30 L120 66 L170 24 L220 62"/><path d="M70 30 L96 92"/>'
+       '<path d="M120 66 L150 96"/><path d="M170 24 L196 -4"/></g><circle class="hot" cx="20" cy="70" r="4"/><circle class="hot" cx="170" cy="24" r="4"/>'
+       '<circle cx="70" cy="30" r="3"/><circle cx="120" cy="66" r="3"/><circle cx="220" cy="62" r="3"/><circle cx="96" cy="92" r="3"/>'
+       '<circle cx="150" cy="96" r="3"/></svg></div>')
+
+
+def card_visual(n):
+    if n in BARS:
+        return _bars(n)
+    if n == "08":
+        return _donut([(0.86, "hot"), (0.14, "off")], "0.86", "F1 score", "F1 score 0.86")
+    if n == "09":
+        return NET
+    if n == "10":
+        return _donut([(9 / 24, "hot"), (9 / 24, "t2"), (3 / 24, "t3"), (3 / 24, "off")], "9 / 24", "Outcome of all 24 runs",
+                      "Robot arm, 24 logged runs: 9 lifted the object, 9 stopped by the operator, 3 other failures, 3 errors")
+    return ""
+
+
+def card(en):
+    n = en["n"]
+    cat, metric, cap, title, blurb, tags = CARDS[n]
+    tg = "".join(f"<li>{e(t)}</li>" for t in tags)
+    return (f'<li class="card{" w" if n in WIDE else ""}" data-reveal>{card_visual(n)}'
+            f'<div class="cb2"><div class="ck"><span>{e(cat)}</span><span>{n}</span></div>'
+            f'<div class="cm">{e(metric)}</div><p class="cn">{e(cap)}</p>'
+            f'<h3><a href="{en["slug"]}">{e(title)}</a></h3><p class="cb">{e(blurb)}</p>'
+            f'<ul class="chips">{tg}</ul><a class="rc" href="{en["slug"]}">Read case study <span aria-hidden="true">→</span></a></div></li>')
+
+
+def logo_tile(slug, name):
+    return f'<span class="pl" title="{e(name)}"><svg class="ic" width="26" height="26" aria-hidden="true"><use href="icons.svg?v={VER}#i-{slug}"/></svg></span>'
+
+
+XP = [  # (org key, shown name, dates, role, one line, case numbers)  as in the design
+    ("Value Global", "Value Global", "Jul 2026 – present", "AI Engineer",
+     "Chemical-safety retrieval, governed Oracle ERP tools and PII removal.", ["06"]),
+    ("Carnegie", "Carnegie Mellon University · NIST-AIMSEC", "Jan 2025 – May 2026", "Research Assistant",
+     "Evaluation pipelines, medical knowledge research and a patient pricing agent.", ["04", "05"]),
+    ("Stealth", "Stealth Startup", "Jun – Sep 2025", "Co-Founder & AI Engineer",
+     "Prototyped the test definitions and unit-test layer of a hardware-validation test suite.", []),
+    ("Tata", "Tata Capital", "Feb – Jun 2024", "Business Analyst Intern",
+     "Credit-reporting migration from SAS to Databricks PySpark.", ["07"]),
+    ("Jocata", "Jocata Financial Advisory", "Aug – Nov 2023", "Data Scientist Intern",
+     "Fraud-identification NLP.", ["08"]),
+]
+# toolbox as in the design: (label, icon slug or None). No mark is invented where none exists.
+TOOLBOX = [("Qwen3.5-4B-Base", "qwen"), ("LoRA", None), ("GRPO (RLVR)", None), ("vLLM", "vllm"), ("GCP", "googlecloud"), ("Gemini", "googlegemini"),
+           ("pgvector", "postgresql"), ("PyTorch", "pytorch"), ("Mistral-7B", "mistralai"), ("BART", None), ("Claude Sonnet 3.7", "claude"),
+           ("Deep Research Bench", None), ("Gemma3-12B", "gemma"), ("Gemma4-26B-A4B", "gemma"), ("DeepSeek-R1", "deepseek"), ("Temperature 0", None),
+           ("MedGemma", "gemma"), ("SQL", None), ("Hospital MRFs", None), ("Qdrant", "qdrant"), ("Neo4j", "neo4j"), ("AWS Bedrock", "amazonwebservices"),
+           ("MCP", None), ("SAS", None), ("Databricks PySpark", "databricks"), ("Automated tests", None), ("XGBoost", None), ("spaCy NER", "spacy"),
+           ("REST APIs", None), ("Java", "openjdk"), ("Apache Tomcat", "apachetomcat"), ("Android Studio", "androidstudio"), ("Docker", "docker"),
+           ("MongoDB Atlas", "mongodb"), ("Viam", None), ("YOLO", None), ("MongoDB", "mongodb"), ("Python", "python"), ("GCP Cloud Run", "googlecloud"),
+           ("Terraform", "terraform"), ("OpenTelemetry", "opentelemetry"), ("Gemma", "gemma"), ("Mixture-of-Experts", None), ("DAC", None), ("DINOv2", "meta")]
+FOCUS_D = ["Retrieval & RAG", "Model training", "Evaluation", "Agents", "Data engineering", "NLP"]
+HONOR_LINKS = {"Kaggle": "https://www.kaggle.com/competitions/11785-hw-2-p-2-face-verification-spring-2025/leaderboard",
+               "AMIA": "https://workshopamia2025.github.io/AMIA-KDDM-2025/posters/KDDM_Poster%5BCMU%5D.pdf"}
 
 
 def _slug(t):
     return re.sub(r"[^a-z]+", "-", t.lower()).strip("-")
 
 
-def card(en):
-    n, cats = en["n"], CATS[en["n"]]
-    tags = "".join(f"<li>{''.join(ic(s, nm) for s, nm in icons_in(t)[:1])}{e(t)}</li>" for t in en["tags"][:4])
-    feat = n in FEATURED
-    return (f'<li class="card{" feat" if feat else ""}" data-cat="{" ".join(_slug(c) for c in cats)}" data-reveal>'
-            f'<div class="ck"><span>{e(cats[0])}{" · Featured" if feat else ""}</span><span>{n}</span></div>'
-            f'<div class="cm">{e(en["metric"])}</div><p class="cn">{e(en["metric_note"])}</p>'
-            f'<h3><a href="{en["slug"]}">{e(en["title"])}</a></h3><p class="cb">{e(en["line"])}</p>'
-            f'<ul class="chips">{tags}</ul><a class="rc" href="{en["slug"]}">Read case study <span aria-hidden="true">→</span></a></li>')
-
-
-def logo_tile(slug, name):
-    return f'<span class="pl" title="{e(name)}"><svg class="ic" width="34" height="34" aria-hidden="true"><use href="icons.svg?v={VER}#i-{slug}"/></svg></span>'
-
-
 def home():
-    ordered = [x for k in FEATURED for x in ENTRIES if x["n"] == k] + [x for x in ENTRIES if x["n"] not in FEATURED]
-    cards = "".join(card(en) for en in ordered)
-    filt = '<button type="button" data-f="all" aria-pressed="true">All</button>' + "".join(
-        f'<button type="button" data-f="{_slug(f)}" aria-pressed="false">{e(f)}</button>' for f in FILTERS)
+    by_n = {x["n"]: x for x in ENTRIES}
+    cards = "".join(card(en) for en in ENTRIES)
     band = "".join(f'<li><b>{e(v)}</b><span>{e(t)}</span></li>' for v, t in BAND)
     brands = "".join(f'<li>{ic(s, n)}<span>{e(n)}</span></li>' for s, n in BRANDS)
-    pool = " ".join([" ".join(en["bullets"]) + " " + " ".join(en["tags"]) for en in ENTRIES]
-                    + [" ".join(x["bullets"]) for x in C.EXPERIENCE] + [" ".join(p["bullets"]) for p in C.PROJECTS])
-    tools = "".join(f'<li><svg class="ic" width="30" height="30" aria-hidden="true"><use href="icons.svg?v={VER}#i-{s}"/></svg><span>{e(n)}</span></li>'
-                    for s, n in icons_in(pool))
-    focus = "".join(f"<li>{e(f)}</li>" for f in FOCUS)
+    tools = "".join(
+        (f'<li><span class="tl"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="icons.svg?v={VER}#i-{s}"/></svg></span>' if s else '<li>')
+        + f'<span>{e(n)}</span></li>' for n, s in TOOLBOX)
+    focus = "".join(f"<li>{e(f)}</li>" for f in FOCUS_D)
+    xp = ""
+    for key, name, when, role, line, cases in XP:
+        org = next(x["org"] for x in C.EXPERIENCE if key in x["org"])
+        links = "".join(f'<a href="{by_n[c]["slug"]}">Case {c}: {e(CARDS[c][3])} →</a>' for c in cases)
+        xp += (f'<li data-reveal>{co_logo(org)}<span class="when">{e(when)}</span><div><h3>{e(name)}</h3><p class="role">{e(role)}</p>'
+               f'<p class="ln1">{e(line)}</p>{f"<p class=cl>{links}</p>" if links else ""}</div></li>')
 
-    def _city(org):
-        return next((v for k, v in CITY_OF.items() if k in org), "")
-    xp = "".join(
-        f'<details{" open" if i == 0 else ""} data-city="{_city(x["org"])}" data-reveal><summary>{co_logo(x["org"])}'
-        f'<span class="org">{e(x["org"])}</span><span class="when">{e(x["period"])}</span>'
-        f'<span class="role">{e(x["role"])}{", " + e(x["meta"]) if x["meta"] else ""}</span>'
-        f'<span class="lgs">{"".join(ic(s, n) for s, n in icons_in(" ".join(x["bullets"])))}</span></summary>'
-        f'<ul>{"".join(f"<li>{fmt(b)}</li>" for b in x["bullets"])}</ul></details>'
-        for i, x in enumerate(C.EXPERIENCE))
-
-    def _venue_logo(p):
+    def _pub(p):
         v = (p["venue"] + " " + p["url"]).lower()
-        for key, slug, nm in (("arxiv", "arxiv", "arXiv"), ("ieee", "ieee", "IEEE")):
-            if key in v:
-                return logo_tile(slug, nm)
-        return '<span class="pl mono" aria-hidden="true">P</span>'
-    pubs = "".join(f'<li>{_venue_logo(p)}<div><span class="pt"><a href="{p["url"]}" rel="noopener">{e(p["title"])}</a></span>'
-                   f'<span>{e(p["venue"])}{"" if p["year"] in p["venue"] else ", " + e(p["year"])}</span></div></li>' for p in C.PUBLICATIONS)
-    HONOR_LINKS = {"Kaggle": "https://www.kaggle.com/competitions/11785-hw-2-p-2-face-verification-spring-2025/leaderboard",
-                   "AMIA": "https://workshopamia2025.github.io/AMIA-KDDM-2025/posters/KDDM_Poster%5BCMU%5D.pdf"}
-
-    def _hon(h):
-        t, o, d, w = honor(h)
-        url = next((u for k, u in HONOR_LINKS.items() if k in h), "")
-        title = f'<a href="{url}" target="_blank" rel="noopener">{e(t)}</a>' if url else e(t)
-        sub = ", ".join(x for x in (d, w) if x)
-        if "Kaggle" in h:
-            logo = logo_tile("kaggle", "Kaggle")
-        elif "AMIA" in h:
-            logo = '<span class="pl mono" aria-hidden="true">AMIA</span>'
-        elif "CMU" in h or "Carnegie" in h:
-            logo = '<span class="pl"><img src="logos/cmu.png" width="30" height="30" alt="" loading="lazy" decoding="async"></span>'
-        else:
-            logo = '<span class="pl mono" aria-hidden="true">REVA</span>'
-        return f'<li>{logo}<div><span class="pt">{title}{(", " + e(o)) if o else ""}</span><span>{e(sub)}</span></div></li>'
-    _SEASON = {"winter": 0.0, "spring": 0.25, "summer": 0.5, "fall": 0.75}
-    _MONTH = {m: i / 12 for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split())}
-
-    def _when(h):
-        w = honor(h)[3].lower()
-        y = re.search(r"(20\d\d)", w)
-        if not y:
-            return 0.0
-        word = re.match(r"[a-z]+", w)
-        frac = _SEASON.get(word.group(0), _MONTH.get(word.group(0)[:3], 0.4)) if word else 0.4
-        return int(y.group(1)) + frac
-
-    hon = "".join(_hon(h) for h in sorted(C.HONORS, key=_when, reverse=True))
-    edu = "".join(f'<li>{"<span class=\"pl\"><img src=\"logos/cmu.png\" width=\"30\" height=\"30\" alt=\"\" loading=\"lazy\" decoding=\"async\"></span>" if "Carnegie" in d["school"] else "<span class=\"pl mono\" aria-hidden=\"true\">REVA</span>"}<div><span class="pt">{e(d["degree"])}</span><span>{e(d["school"])}, {e(d["meta"].replace(" | ", ", "))}</span></div></li>' for d in C.EDUCATION)
-    first, last = NAME.split()[0], NAME.split()[1]
+        logo = logo_tile("arxiv", "arXiv") if "arxiv" in v else logo_tile("ieee", "IEEE") if "ieee" in v else '<span class="pl mono" aria-hidden="true">P</span>'
+        lab = "arXiv" if "arxiv" in v else p["venue"]
+        return f'<li>{logo}<div><a class="pt" href="{p["url"]}" rel="noopener">{e(p["title"])}</a><span>{e(lab)} ↗</span></div></li>'
+    pubs = "".join(_pub(p) for p in C.PUBLICATIONS)
+    pubs += (f'<li><span class="pl mono" aria-hidden="true">AMIA</span><div><a class="pt" href="{HONOR_LINKS["AMIA"]}" rel="noopener">'
+             f'AMIA workshop poster (KDDM 2025, Carnegie Mellon)</a><span>Poster PDF ↗</span></div></li>'
+             f'<li>{logo_tile("kaggle", "Kaggle")}<div><a class="pt" href="{HONOR_LINKS["Kaggle"]}" rel="noopener">'
+             f'Kaggle face-verification competition (CMU course)</a><span>Leaderboard ↗</span></div></li>')
+    edu = (f'<li><span class="pl"><img src="logos/cmu.png" width="30" height="30" alt="" loading="lazy" decoding="async"></span>'
+           f'<div><span class="pt">Carnegie Mellon University</span><span>MISM-BIDA, master’s</span></div></li>'
+           f'<li><span class="pl mono" aria-hidden="true">REVA</span><div><span class="pt">REVA University</span><span>B.Tech · capstone award</span></div></li>')
     return f"""<section class="hero2" id="top"><div class="wrap hg">
 <div><p class="eyebrow">AI Engineer · {e(C.LOCATION.split(",")[0])} · Open to roles</p>
 <h1 data-rise style="--i:0">Building AI agents that <em>earn trust</em> in healthcare.</h1>
 <p class="lede2" data-rise style="--i:1">I work on retrieval, agents and model training, then measure them honestly: benchmarks, baselines and the runs that didn’t work.</p>
 <div class="cta" data-rise style="--i:2"><a class="btn p" href="#work">See the work</a><a class="btn o" href="ask.html">Ask my record</a><a class="btn o" href="contact.html">Book a chat</a></div></div>
 <figure class="pc" data-rise style="--i:3"><img src="me.webp" width="640" height="640" alt="Portrait of {e(NAME)}" decoding="async" fetchpriority="high">
-<figcaption><b>{e(NAME)}</b><span>AI Engineer · {e(C.LOCATION)}</span></figcaption></figure></div>
+<figcaption><b>{e(NAME)}</b><span>AI Engineer · {e(C.LOCATION.split(",")[0])}</span></figcaption></figure></div>
 <div class="wrap"><ul class="band" aria-label="Selected results">{band}</ul></div></section>
 
 <section class="brands" aria-label="Models and platforms"><div class="wrap"><p class="eyebrow">Models &amp; platforms I work with</p><ul>{brands}</ul></div></section>
 
-<section id="work"><div class="wrap"><h2 class="sh w" data-reveal>Selected work</h2>
-<p data-reveal>12 case studies across clinical AI, retrieval, evaluation and systems. Each opens with its numbers, charts and limits.</p>
-<div class="filters" id="filters" role="group" aria-label="Filter the case studies">{filt}</div>
+<section id="work"><div class="wrap"><h2 class="sh" data-reveal>Selected work</h2>
+<p class="sub2" data-reveal>Twelve case studies across clinical AI, retrieval, evaluation and systems. Each opens with its numbers, charts and limits.</p>
 <ol class="cards" id="cards">{cards}</ol></div></section>
 
 <section id="experience"><div class="wrap"><h2 class="sh" data-reveal>Experience</h2>
-<p data-reveal>From credit analytics to clinical AI.</p>
-<div class="xp">{xp}</div></div></section>
+<p class="sub2" data-reveal>From credit analytics to clinical AI.</p>
+<ol class="xp2">{xp}</ol></div></section>
 
-<section class="full" id="results"><div class="in sb">
-<div><h2 class="sh w" data-reveal>Where Med-Qwen wins and loses.</h2>
-<p class="mut" data-reveal>Pick a model to compare it with. Same five benchmarks, same generative setup.</p>
-<div class="pick" id="pick" role="group" aria-label="Compare Med-Qwen with" hidden></div>
-<p class="verdict" id="verdict" aria-live="polite">{mq_verdict()}</p></div>
-<div data-reveal>{mq_table()}</div></div></section>
+<section id="research"><div class="wrap two"><div><h2 class="sh" data-reveal>Research</h2><ul class="pl-list" data-reveal>{pubs}</ul></div>
+<div><h2 class="sh" data-reveal>Education</h2><ul class="pl-list" data-reveal>{edu}</ul></div></div></section>
 
-<section class="full" id="stack"><div class="in">
-<h2 class="sh w" data-reveal>Focus and tools</h2>
-<ul class="focus" aria-label="Focus areas">{focus}</ul>
-<p class="eyebrow" style="margin:34px 0 14px">Tools used across the case studies</p>
-<ul class="toolgrid" aria-label="Tools used across the work">{tools}</ul>
-<h2 class="sh w" data-reveal style="margin-top:clamp(56px,7vw,96px)">Skills, counted rather than claimed.</h2>
-<p class="mut" data-reveal style="margin-bottom:30px">Each bar is the number of resume bullets that mention the area, computed from the text and not self-rated.</p>
-<ul class="sk">{skills_list()}</ul></div></section>
-
-<section class="full" id="more"><div class="in names">
-<div data-reveal><h3>Papers</h3><ul class="pl-list">{pubs}</ul></div>
-<div data-reveal><h3>Education</h3><ul class="pl-list">{edu}</ul></div>
-<div data-reveal><h3>Recognition</h3><ul class="pl-list">{hon}</ul></div></div></section>
+<section id="toolbox"><div class="wrap"><h2 class="sh" data-reveal>Toolbox</h2>
+<p class="sub2" data-reveal>The stack behind the case studies.</p>
+<p class="eyebrow dim">Focus</p><ul class="focus" aria-label="Focus areas">{focus}</ul>
+<p class="eyebrow dim" style="margin-top:34px">Tools used across the case studies</p>
+<ul class="toolgrid" aria-label="Tools used across the work">{tools}</ul></div></section>
 
 <section class="contact2" id="contact"><div class="wrap"><p class="eyebrow">Contact</p>
 <h2 data-reveal>Let’s build something <em>measurable</em>.</h2>
-<p class="mut" data-reveal style="margin-top:16px">Based in {e(C.LOCATION)}. {e(C.AVAILABILITY)}. Tell me about the role or the project and I will reply.</p>
-<div class="cta" data-reveal><a class="btn p" href="contact.html">Send a message</a><a class="btn o" href="{MAIL}">{e(C.EMAIL)}</a>
+<div class="cta" data-reveal><a class="btn lt" href="contact.html">Send a message</a><a class="btn o" href="{MAIL}">{e(C.EMAIL)}</a>
 <a class="btn o" href="{C.GITHUB}" rel="noopener">GitHub</a><a class="btn o" href="{C.LINKEDIN}" rel="noopener">LinkedIn</a></div></div></section>"""
 
 
@@ -889,7 +934,7 @@ def build():
     (DIST / "index.html").write_text(shell(
         f"{NAME} — {ROLE}",
         "AI engineer focused on agents, retrieval and healthcare: production agents, search, "
-        "evaluation and post-training, each with the number it produced.", home(), credits=True, bodycls=' class="home"'))
+        "evaluation and post-training, each with the number it produced.", home(), credits=False, bodycls=' class="home"'))
     for i, en in enumerate(ENTRIES):
         (DIST / en["slug"]).write_text(case(i))
 
