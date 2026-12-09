@@ -178,16 +178,16 @@ def words_of(n):
 
 # ------------------------------------------------------------ deterministic Q&A data (TF-IDF built in the browser)
 ENTRY_OF = {"get_med_qwen": "01", "get_emma": "02", "get_learning_portal": "03", "get_cmu_evaluation": "04",
-            "get_pricing_agent": "05", "get_value_global": "06", "get_tata_capital": "07", "get_jocata": "08", "get_researchdroid": "09", "get_robot_arm": "10", "get_mars": "11", "get_ncm": "12"}
+            "get_pricing_agent": "05", "get_value_global": "06", "get_tata_capital": "07", "get_jocata": "08", "get_researchdroid": "09", "get_robot_arm": "10", "get_mars": "11", "get_ncm": "12", "get_diplomacy": "13"}
 KIND_OF = {"get_value_global": "role", "get_cmu_evaluation": "research", "get_cmu_paper": "research", "get_pricing_agent": "research",
            "get_stealth_startup": "role", "get_tata_capital": "role", "get_jocata": "role", "get_med_qwen": "project", "get_emma": "project",
-           "get_learning_portal": "project", "get_researchdroid": "project", "get_robot_arm": "project", "get_mars": "project", "get_ncm": "project", "get_publications": "papers", "get_recognition": "honors", "get_education": "education",
+           "get_learning_portal": "project", "get_researchdroid": "project", "get_robot_arm": "project", "get_mars": "project", "get_ncm": "project", "get_diplomacy": "project", "get_publications": "papers", "get_recognition": "honors", "get_education": "education",
            "get_skills": "skills", "get_summary": "overview"}
 ORG_OF = {"get_value_global": "Value Global", "get_cmu_evaluation": "Carnegie Mellon University, NIST-AIMSEC", "get_cmu_paper": "Carnegie Mellon University",
           "get_pricing_agent": "Carnegie Mellon University, NIST-AIMSEC", "get_stealth_startup": "Stealth Startup", "get_tata_capital": "Tata Capital",
-          "get_jocata": "Jocata Financial Advisory", "get_researchdroid": "Distributed Systems course project", "get_robot_arm": "Robot48hrs hackathon", "get_mars": "MARS-Inspired Healthcare project", "get_ncm": "NCM-MoE training study", "get_emma": "Allegheny Health Network", "get_education": "Carnegie Mellon University, REVA University"}
+          "get_jocata": "Jocata Financial Advisory", "get_researchdroid": "Distributed Systems course project", "get_robot_arm": "Robot48hrs hackathon", "get_mars": "MARS-Inspired Healthcare project", "get_ncm": "NCM-MoE training study", "get_diplomacy": "Diplomacy RSI harness", "get_emma": "Allegheny Health Network", "get_education": "Carnegie Mellon University, REVA University"}
 YEAR_OF = {"get_value_global": "2026", "get_cmu_evaluation": "2025", "get_cmu_paper": "2025", "get_pricing_agent": "2025", "get_stealth_startup": "2025",
-           "get_tata_capital": "2024", "get_jocata": "2023", "get_med_qwen": "2026", "get_emma": "2025", "get_learning_portal": "2025", "get_researchdroid": "2025", "get_robot_arm": "2026", "get_mars": "2026", "get_ncm": "2026"}
+           "get_tata_capital": "2024", "get_jocata": "2023", "get_med_qwen": "2026", "get_emma": "2025", "get_learning_portal": "2025", "get_researchdroid": "2025", "get_robot_arm": "2026", "get_mars": "2026", "get_ncm": "2026", "get_diplomacy": "2026"}
 DOMAINS_EXTRA = {"get_stealth_startup": ["ai"], "get_cmu_paper": ["health", "ai"], "get_publications": [], "get_summary": ["ai"]}
 FACETS = {   # question words -> facet; authored routing vocabulary, never shown as facts
     "domain": {"fintech": ["fintech", "finance", "financial", "bank", "banking", "credit", "fraud", "payments", "lending", "loan"],
@@ -210,6 +210,7 @@ def ask_data():
                           {"label": "Demo video (Google Drive)", "href": "https://drive.google.com/file/d/1Q7dwn_tRNeO0iJD7J3-1OeN8daDyMX5G/view?usp=sharing"}],
         "get_researchdroid": [{"label": "Project on GitHub", "href": "https://github.com/adi274903/researchdroid"}],
         "get_mars": [{"label": "Live demo", "href": "https://adi274903.github.io/MARS-Inspired-Healthcare/"}, {"label": "Project on GitHub", "href": "https://github.com/adi274903/MARS-Inspired-Healthcare"}],
+        "get_diplomacy": [{"label": "Project on GitHub", "href": "https://github.com/adi274903/diplomacy-rsi-harness"}, {"label": "Live dashboard", "href": "https://34-59-183-174.sslip.io/ui/rsi/"}],
         "get_ncm": [{"label": "Training study on GitHub", "href": "https://github.com/adi274903/ncm-omni/blob/main/STUDY.md"}],
         "get_learning_portal": [{"label": "Project on GitHub", "href": "https://github.com/adi274903/NLX_Assignment3"}],
         "get_publications": [{"label": p["venue"], "href": p["url"]} for p in C.PUBLICATIONS],
@@ -279,6 +280,11 @@ def _chart_for(n, w=CH.W):
     if n == "07":
         return CH.delta("credit-bureau submission prep (hours)", 72, 2, "3 days", "2 hours",
                         note="3 days drawn as 72 hours, to scale", w=w)
+    if n == "13":
+        return CH.hbars("Diplomacy RSI harness · held-out human test, baseline vs Opus-learned playbook", [
+            ("AUPRC, baseline", 0.150, "0.150", False), ("AUPRC, human-v2", 0.195, "0.195", True),
+            ("ECE, baseline", 0.275, "0.275", False), ("ECE, human-v2", 0.143, "0.143", True)], maxv=0.3, order=False,
+            note="higher AUPRC and lower ECE are better; 1,200 held-out human messages", label="Diplomacy harness AUPRC and calibration error", w=w)
     if n == "12":
         return CH.hbars("NCM-MoE · held-out CE at the end of the run (lower is better)", [
             ("text, model", 3.34, "3.34", True), ("text, baseline", 4.90, "4.90", False),
@@ -382,6 +388,16 @@ ENTRIES.append(dict(
     tags=["PyTorch", "Mixture-of-Experts", "DAC", "DINOv2"], tracks="ai",
     bullets=['Trained a from-scratch 1.68B sparse mixture-of-experts (about 364M active per token, 6 experts) on text, image and audio codes on 1 RTX PRO 6000, sustaining about 170 TFLOPS (about 65k codes/s) over a 2,006-step, 2B-code run.', "Cut the audio codec's cost by switching DAC from 44.1 kHz to 16 kHz: encode time per micro-batch fell from 0.690 to 0.262 seconds and throughput rose from 145 to 170 TFLOPS.", 'Text and image learned (held-out CE 3.34 and 1.76 against baselines of 4.90 and 4.12); audio overfit, with training CE 1.001 against held-out 1.775 and held-out audio CE rising from 1.52 at step 753 to 1.78.', 'Published as a training study, not a model: MFU about 34% against an assumed 500 TFLOPS peak, the single-factor ablations, what broke, and what I would change with 8 GPUs. No weights are released.'],
     source="Personal project", url="https://github.com/adi274903/ncm-omni/blob/main/STUDY.md"))
+ENTRIES.append(dict(
+    n="13", label="Diplomacy", year="2026", kicker="Self-improvement harness", title="Diplomacy self-improvement harness",
+    metric="0.150 \u2192 0.195", metric_note="lie-detection AUPRC on a 1,200-message held-out human test, after a playbook written by Claude Opus 5.5",
+    line="LLM agents play Diplomacy and judge each other's messages for lies; Claude Opus reviews the games and rewrites a shared trust playbook, and a statistical gate on human data decides what is kept.",
+    tags=["Python", "Rust", "Claude Opus 5.5", "GCP"], tracks="ai",
+    bullets=["Delivered a self-play harness in which 4 open reasoning models play Diplomacy, label their own messages truthful or deceptive and judge every message they receive, while Claude Opus 5.5 reviews each finished game with its decision-trace graph and rewrites a shared trust playbook, across 153 self-play games, 117 Opus reviews and 69 candidate playbooks.",
+             "Raised lie-detection AUPRC from 0.150 to 0.195 (95% CI of the gain +0.016 to +0.087) and cut calibration error (ECE) from 0.275 to 0.143 on a 1,200-message held-out human test from the Peskov et al. (ACL 2020) deception dataset, by an Opus-learned playbook, with a paired cluster bootstrap gate that kept 2 of 69 candidate playbooks.",
+             "Reported the limits: on the paper's lie-F1 at a 0.5 cutoff the harness scores 18.4 against 20.9 for LSTM+Power+BERT, 27.0 for the best model and 22.5 for humans, so it does not beat the supervised baselines, and the loop is iterated self-improvement with an external critic, not strong RSI.",
+             "Deployed the harness on a GCP VM behind a Rust gateway (response cache, spend caps, retries) with live dashboards that replay recorded games at $0 in API credit, covered by 43 Python and 15 Rust tests."],
+    source="Personal project, with one outside contributor", url="https://github.com/adi274903/diplomacy-rsi-harness", demo="https://34-59-183-174.sslip.io/ui/rsi/"))
 for en in ENTRIES:
     en["chart"] = (_chart_for(en["n"]) if en["n"] == "01" else
                    f'<div class="dw">{_chart_for(en["n"])}</div><div class="mw">{_chart_for(en["n"], 360)}</div>')
@@ -396,7 +412,7 @@ CONCEPTS = [
     ("Data engineering", r"SQL|PySpark|Databricks|SAS|pipeline|preprocess"),
     ("Classical ML & NLP", r"XGBoost|SpaCy|\bNER\b|NLP"),
 ]
-MCOLS = [(en["label"], en["bullets"]) for en in ENTRIES if en["n"] not in ("09", "10", "12")] + [("Stealth", C.STEALTH["bullets"])]   # the skills matrix is about the AI and data work
+MCOLS = [(en["label"], en["bullets"]) for en in ENTRIES if en["n"] not in ("09", "10", "12", "13")] + [("Stealth", C.STEALTH["bullets"])]   # the skills matrix is about the AI and data work
 
 
 def matrix_svg():
@@ -617,20 +633,25 @@ CARDS = {
     "12": ("Training", "~170 TFLOPS", "sustained on one RTX PRO 6000 (~34% MFU)", "NCM-MoE Omni training study",
            "A sparse text, image and audio mixture-of-experts trained from scratch on one GPU.", ["PyTorch", "Mixture-of-Experts", "DAC", "DINOv2"]),
 }
+CARDS["13"] = ("Research", "0.150\u21920.195", "lie-detection AUPRC on held-out human games", "Diplomacy self-improvement harness",
+               "Agents play Diplomacy and judge each other's messages for lies; Claude Opus rewrites their trust playbook and a statistical gate decides.",
+               ["Python", "Rust", "Claude Opus 5.5", "GCP"])
 WIDE = {"01", "06", "12"}
+FULL = {"13"}
 # mini chart in each card header, drawn from numbers the case page already states
 BARS = {"03": [0.0668, 0.4201], "04": [28023, 15944, 17167], "05": [82, 91], "06": [8, 2], "07": [72, 2],
-        "11": [984, 5427, 10776], "12": [3.34, 1.76, 1.78]}
+        "11": [984, 5427, 10776], "12": [3.34, 1.76, 1.78], "13": [0.150, 0.195]}
 BAR_NOTE = {"03": "RACE: Mistral-7B 0.0668 and Claude Sonnet 3.7 0.4201", "04": "28,023-paper list, 15,944 papers, 17,167 records",
             "05": "CPT/HCPCS selection 82% before, 91% after", "06": "retrieval time 8 seconds before, 2 seconds after",
             "07": "submission prep 3 days (72 hours) before, 2 hours after",
-            "11": "median retrieval 984 ms, p50 5,427 ms, p95 10,776 ms", "12": "held-out cross-entropy, text 3.34, image 1.76, audio 1.78"}
+            "11": "median retrieval 984 ms, p50 5,427 ms, p95 10,776 ms", "12": "held-out cross-entropy, text 3.34, image 1.76, audio 1.78",
+            "13": "AUPRC 0.150 baseline, 0.195 with the Opus-learned playbook"}
 
 
 def _bars(n):
     v = BARS[n]
     mx = max(v)
-    hot = len(v) - 1 if n in ("03", "04", "05", "06", "07", "11", "12") else 0
+    hot = len(v) - 1 if n in ("03", "04", "05", "06", "07", "11", "12", "13") else 0
     bars = "".join(f'<i{" class=hot" if i == hot else ""} style="height:{max(4, 100 * x / mx):.0f}%"></i>' for i, x in enumerate(v))
     return f'<div class="cv bars" role="img" aria-label="{e(BAR_NOTE[n])}">{bars}</div>'
 
@@ -671,7 +692,7 @@ def card(en):
     n = en["n"]
     cat, metric, cap, title, blurb, tags = CARDS[n]
     tg = "".join(f"<li>{e(t)}</li>" for t in tags)
-    return (f'<li class="card{" w" if n in WIDE else ""}" data-reveal>{card_visual(n)}'
+    return (f'<li class="card{" w" if n in WIDE else ""}{" full" if n in FULL else ""}" data-reveal>{card_visual(n)}'
             f'<div class="cb2"><div class="ck"><span>{e(cat)}</span><span>{n}</span></div>'
             f'<div class="cm">{e(metric)}</div><p class="cn">{e(cap)}</p>'
             f'<h3><a href="{en["slug"]}">{e(title)}</a></h3><p class="cb">{e(blurb)}</p>'
@@ -753,7 +774,7 @@ def home():
 <section class="brands" aria-label="Models and platforms"><div class="wrap"><p class="eyebrow">Models &amp; platforms I work with</p><ul>{brands}</ul></div></section>
 
 <section id="work"><div class="wrap"><h2 class="sh" data-reveal>Selected work</h2>
-<p class="sub2" data-reveal>Twelve case studies across clinical AI, retrieval, evaluation and systems. Each opens with its numbers, charts and limits.</p>
+<p class="sub2" data-reveal>Thirteen case studies across clinical AI, retrieval, evaluation and systems. Each opens with its numbers, charts and limits.</p>
 <ol class="cards" id="cards">{cards}</ol></div></section>
 
 <section id="experience"><div class="wrap"><h2 class="sh" data-reveal>Experience</h2>
