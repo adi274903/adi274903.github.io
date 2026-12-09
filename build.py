@@ -924,7 +924,7 @@ def build():
         shutil.rmtree(DIST / sub, ignore_errors=True)
         (DIST / sub).mkdir(exist_ok=True)
         for f in (HERE / "src/assets" / sub).iterdir():
-            if f.suffix in (".woff2", ".webp"):
+            if f.suffix in (".woff2", ".woff", ".webp"):
                 (DIST / sub / f.name).write_bytes(f.read_bytes())
     (DIST / "app.js").write_text((HERE / "src/app.js").read_text())
     (DIST / "ask.js").write_text((HERE / "src/ask.js").read_text())
