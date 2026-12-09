@@ -11,15 +11,32 @@ def _svg(h, label, body, cls="ch", w=W):
             f'{body}</svg>')
 
 
+def _wrap(text, w, cw=7.4):
+    """Split text into lines that fit an svg w units wide (about cw units per character at 14 px)."""
+    lim = max(12, int((w - 6) / cw))
+    lines, cur = [], ""
+    for word in text.split():
+        if cur and len(cur) + 1 + len(word) > lim:
+            lines.append(cur); cur = word
+        else:
+            cur = (cur + " " + word).strip()
+    return lines + [cur] if cur else lines or [""]
+
+
+def _lines(cls, x, y, lines, step=17):
+    return "".join(f'<text class="{cls}" x="{x}" y="{y + i * step}">{e(t)}</text>' for i, t in enumerate(lines))
+
+
 def hbars(title, rows, maxv=None, note="", label=None, w=W, order=True):
     """rows: [(label, value, shown, hot)] on one shared scale, largest first unless order=False."""
     if order:
         rows = sorted(rows, key=lambda r: -r[1])
     maxv = maxv or max(r[1] for r in rows)
-    rh, top = 40, 30
+    tl, nl = _wrap(title, w), (_wrap(note, w) if note else [])
+    rh, top = 40, 30 + 17 * (len(tl) - 1)
     x0, x1 = (168, w - 78) if w >= W else (150, w - 66)
-    h = top + rh * len(rows) + (28 if note else 6)
-    out = [f'<text class="t" x="0" y="14">{e(title)}</text>']
+    h = top + rh * len(rows) + (11 + 17 * len(nl) if note else 6)
+    out = [_lines("t", 0, 14, tl)]
     for i, (lab, v, shown, hot) in enumerate(rows):
         y = top + i * rh
         bw = max(3, (x1 - x0) * v / maxv)
@@ -30,7 +47,7 @@ def hbars(title, rows, maxv=None, note="", label=None, w=W, order=True):
             f'height="22" style="--i:{i}"/>'
             f'<text class="v" x="{x1 + 10}" y="{y + 16}">{e(shown)}</text>')
     if note:
-        out.append(f'<text class="n" x="0" y="{h - 6}">{e(note)}</text>')
+        out.append(_lines("n", 0, h - 6 - 17 * (len(nl) - 1), nl))
     return _svg(h, label or title, "".join(out), w=w)
 
 
